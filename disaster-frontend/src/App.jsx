@@ -306,7 +306,7 @@ export default function App() {
       });
     }
 
-    const newSocket = io('http://localhost:5000');
+    const socket = io("https://your-backend-name.onrender.com");
     setSocket(newSocket);
 
     // Initial Sync Handshakes
