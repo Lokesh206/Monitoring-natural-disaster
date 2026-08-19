@@ -284,7 +284,7 @@ export default function App() {
       });
     }
 
-    const newSocket = io(BACKEND_URL);
+   const newSocket = io("https://disaster-backend-rzsg.onrender.com");
     setSocket(newSocket);
 
     newSocket.on('initial-incidents', (data) => setIncidents(data || []));
