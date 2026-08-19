@@ -5,6 +5,10 @@ import L from 'leaflet';
 import 'leaflet-routing-machine';
 import { jsPDF } from 'jspdf';
 import './App.css';
+import 'leaflet/dist/leaflet.css';
+
+// 🔴 PASTE YOUR ACTUAL RENDER BACKEND URL HERE (No trailing slash)
+const BACKEND_URL = "https://disaster-backend-rzsg.onrender.com/";
 
 const EARTH_RADIUS_KM = 6371;
 
@@ -306,7 +310,8 @@ export default function App() {
       });
     }
 
-    const socket = io("https://your-backend-name.onrender.com");
+    // Connect to Render backend
+    const newSocket = io(BACKEND_URL);
     setSocket(newSocket);
 
     // Initial Sync Handshakes
@@ -463,7 +468,7 @@ export default function App() {
     setSuccessMessage('');
 
     try {
-      const res = await fetch('http://localhost:5000/api/auth/register', {
+      const res = await fetch(`${BACKEND_URL}/api/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
