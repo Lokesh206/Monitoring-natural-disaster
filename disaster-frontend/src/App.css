@@ -1,0 +1,304 @@
+/* Custom variables for a premium tech-dark look */
+:root {
+  --bg-main: #060813;
+  --bg-sidebar: #0b0f19;
+  --bg-card: #111827;
+  --border-glow: #1f293d;
+  --border-focus: #3b82f6;
+  
+  --text-bright: #f8fafc;
+  --text-normal: #cbd5e1;
+  --text-darker: #64748b;
+  
+  --accent-emergency: #f43f5e;
+  --accent-safe: #10b981;
+  --accent-warning: #fbbf24;
+  --accent-medical: #ec4899;
+}
+
+/* Base resets to block page scrolling */
+body, html, #root {
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: var(--bg-main);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: var(--text-normal);
+  overflow: hidden;
+}
+
+/* Main App Layout */
+.dashboard-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+}
+
+/* Sleek Blurred Header */
+.dashboard-header {
+  height: 64px;
+  background-color: rgba(11, 15, 25, 0.8);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-glow);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 24px;
+  box-sizing: border-box;
+}
+
+.header-title {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-bright);
+}
+
+/* Tactical Controls on Right of Header */
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.lang-select {
+  background-color: #111827;
+  color: var(--text-bright);
+  border: 1px solid var(--border-glow);
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 12px;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.lang-select:focus {
+  border-color: var(--border-focus);
+}
+
+.status-badge {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+/* Beautiful SOS Pulsing Button */
+.sos-beacon-btn {
+  background: linear-gradient(135deg, var(--accent-emergency) 0%, #be123c 100%);
+  color: #ffffff;
+  border: none;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(244, 63, 94, 0.3);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sos-beacon-btn:hover {
+  box-shadow: 0 4px 20px rgba(244, 63, 94, 0.5);
+  transform: translateY(-1px);
+}
+
+/* Splitting the layout perfectly */
+.main-content {
+  display: flex;
+  height: calc(100vh - 64px);
+  width: 100vw;
+}
+
+/* Sidebar occupying left pane */
+.sidebar-feed {
+  width: 440px;
+  background-color: var(--bg-sidebar);
+  border-right: 1px solid var(--border-glow);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.sidebar-header {
+  padding: 20px 24px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text-darker);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--border-glow);
+}
+
+.alerts-container {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Elegant tech cards */
+.data-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-glow);
+  border-radius: 12px;
+  padding: 18px;
+  box-sizing: border-box;
+  transition: all 0.2s ease;
+}
+
+.data-card:hover {
+  border-color: rgba(59, 130, 246, 0.3);
+  transform: translateY(-1px);
+}
+
+.card-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.distance-tag {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 20px;
+  letter-spacing: 0.05em;
+}
+
+/* Buttons inside Cards */
+.action-link-button {
+  display: block;
+  width: 100%;
+  text-align: center;
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 11px;
+  border-radius: 8px;
+  margin-top: 14px;
+  box-sizing: border-box;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #ffffff;
+  transition: opacity 0.15s ease;
+}
+
+.action-link-button:hover {
+  opacity: 0.9;
+}
+
+/* Map area occupying the rest of the screen */
+.map-wrapper {
+  flex: 1;
+  height: 100%;
+  position: relative;
+}
+
+/* Modernized Custom Scrollbars */
+.alerts-container::-webkit-scrollbar,
+.chat-window::-webkit-scrollbar {
+  width: 6px;
+}
+
+.alerts-container::-webkit-scrollbar-thumb,
+.chat-window::-webkit-scrollbar-thumb {
+  background-color: var(--border-glow);
+  border-radius: 10px;
+}
+
+/* Sleek Premium Chatbot Panel */
+.chatbot-container {
+  background: rgba(6, 8, 19, 0.5);
+  border: 1px solid var(--border-glow);
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  height: 250px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.chatbot-header {
+  background-color: var(--bg-card);
+  border-bottom: 1px solid var(--border-glow);
+  padding: 10px 16px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--border-focus);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.chat-window {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chat-bubble {
+  max-width: 85%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.chat-bot {
+  background-color: var(--bg-card);
+  color: var(--text-normal);
+  align-self: flex-start;
+  border-bottom-left-radius: 3px;
+  border: 1px solid var(--border-glow);
+}
+
+.chat-user {
+  background-color: var(--border-focus);
+  color: #ffffff;
+  align-self: flex-end;
+  border-bottom-right-radius: 3px;
+}
+
+.chat-form {
+  display: flex;
+  background-color: var(--bg-card);
+  border-top: 1px solid var(--border-glow);
+}
+
+.chat-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--text-bright);
+  padding: 12px 16px;
+  font-size: 12px;
+  outline: none;
+}
+
+.chat-send {
+  background: transparent;
+  border: none;
+  color: var(--border-focus);
+  width: 46px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.chat-send:hover {
+  color: #60a5fa;
+}

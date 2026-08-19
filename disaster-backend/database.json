@@ -1,0 +1,115 @@
+{
+    "incidents": [
+        {
+            "id": "h_1785814546724",
+            "type": "Severe Cyclone / Storm",
+            "coordinates": [
+                13.3143,
+                76
+            ],
+            "locationName": "Hosahalli,  Chikkamagaluru taluku,  Chikkamagaluru",
+            "description": "more wind speed",
+            "severity": "Critical"
+        },
+        {
+            "id": "h_1785827406269",
+            "type": "Active Landslide",
+            "coordinates": [
+                12.8701,
+                75
+            ],
+            "locationName": "Lat: 12.8701, Lon: 75",
+            "description": "fyeheded",
+            "severity": "Critical"
+        },
+        {
+            "id": "h_1786355188253",
+            "type": "Active Landslide",
+            "coordinates": [
+                13.0272,
+                77
+            ],
+            "locationName": "Boregowdanapalya,  Kunigal taluk,  Tumakuru",
+            "description": "sever landslife be carefull",
+            "severity": "Critical"
+        }
+    ],
+    "shelters": [
+        {
+            "id": "s_1785814577014",
+            "name": "Malnad College of Engineering",
+            "coordinates": [
+                13.0238,
+                76.1037
+            ],
+            "beds": 50,
+            "type": "shelter",
+            "status": "OPTIMAL RESIDENTIAL SPACE",
+            "distance": "48.03"
+        },
+        {
+            "id": "s_1786355218516",
+            "name": "Ballery",
+            "coordinates": [
+                52.253,
+                104.3821
+            ],
+            "beds": 30,
+            "type": "shelter",
+            "status": "OPTIMAL RESIDENTIAL SPACE",
+            "distance": "5036.44"
+        }
+    ],
+    "volunteers": [
+        {
+            "id": "v_1785814599376",
+            "name": "amith",
+            "phone": "fgvgwehbdjnkmed",
+            "channel": "dfxcfgvsahbjnxkms",
+            "region": "Local Field Sector",
+            "coordinates": [
+                13.3143,
+                75.7754
+            ],
+            "distance": "0.00"
+        },
+        {
+            "id": "v_1786355244643",
+            "name": "pavn ",
+            "phone": "4567890-",
+            "channel": "dcfvgbhjnkml,",
+            "region": "Local Field Sector",
+            "coordinates": [
+                13.027199,
+                76.101976
+            ],
+            "distance": "0.00"
+        }
+    ],
+    "sos": [
+        {
+            "id": "sos_1785814495645",
+            "coordinates": [
+                13.3143,
+                75.7754
+            ],
+            "status": "Active Support Required"
+        },
+        {
+            "id": "sos_1785827462374",
+            "coordinates": [
+                12.8701,
+                74.8425
+            ],
+            "status": "Active Support Required"
+        },
+        {
+            "id": "sos_1786355090840",
+            "coordinates": [
+                13.025553100000002,
+                76.1009238
+            ],
+            "status": "Active Support Required"
+        }
+    ]
+}
