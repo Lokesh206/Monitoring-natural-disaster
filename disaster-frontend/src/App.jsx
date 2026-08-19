@@ -2,13 +2,20 @@ import React, { useState, useEffect, useRef } from 'react';
 import { io } from 'socket.io-client';
 import { MapContainer, TileLayer, Marker, Popup, Tooltip, useMap, Circle, LayersControl } from 'react-leaflet';
 import L from 'leaflet';
-import 'leaflet-routing-machine';
 import { jsPDF } from 'jspdf';
 import './App.css';
 import 'leaflet/dist/leaflet.css';
 
-// 🔴 PASTE YOUR ACTUAL RENDER BACKEND URL HERE (No trailing slash)
-const BACKEND_URL = "https://disaster-backend-rzsg.onrender.com/";
+// Fix Leaflet marker asset resolution in React/Vite
+delete L.Icon.Default.prototype._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
+  iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
+  shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
+});
+
+// Live Backend Base URL
+const BACKEND_URL = "https://disaster-backend-rzsg.onrender.com";
 
 const EARTH_RADIUS_KM = 6371;
 
@@ -43,36 +50,6 @@ const getMarkerIcon = (type, details = '') => {
   });
 };
 
-function MapRoutingControl({ userLoc, targetLoc }) {
-  const map = useMap();
-  const routingPlanRef = useRef(null);
-
-  useEffect(() => {
-    if (!map || !userLoc || !targetLoc) return;
-    if (routingPlanRef.current) {
-      map.removeControl(routingPlanRef.current);
-    }
-    try {
-      routingPlanRef.current = L.Routing.control({
-        waypoints: [L.latLng(userLoc[0], userLoc[1]), L.latLng(targetLoc[0], targetLoc[1])],
-        lineOptions: { styles: [{ color: '#06b6d4', weight: 6, opacity: 0.9 }] },
-        createMarker: () => null,
-        addWaypoints: false,
-        draggableWaypoints: false,
-        fitSelectedRoutes: true,
-        show: false
-      }).addTo(map);
-    } catch (e) {
-      console.error(e);
-    }
-    return () => {
-      if (routingPlanRef.current && map) map.removeControl(routingPlanRef.current);
-    };
-  }, [map, userLoc, targetLoc]);
-
-  return null;
-}
-
 function MapFocus({ center }) {
   const map = useMap();
   useEffect(() => {
@@ -103,14 +80,14 @@ const dictionary = {
     adminShelterHeader: "🛠️ ADMIN: ADD SAFE LOCATION / HOSPITAL",
     adminVolunteerHeader: "🛠️ ADMIN: ADD SYSTEM FIELD VOLUNTEERS",
     pdfBtn: "📄 Export Comprehensive Crisis Report PDF",
-    shelterListHeader: "🏠 SAFE ACCOMMODATIONS & HOSPITALS (CLICK TO MAP ROUTE)",
+    shelterListHeader: "🏠 SAFE ACCOMMODATIONS & HOSPITALS",
     hotlinesHeader: "📞 GOVERNMENT CRITICAL EMERGENCY HOTLINES",
     chatbotHeader: "🤖 AI EMERGENCY PROTOCOLS ASSISTANT",
     climateFeedHeader: "MODULE 3: GEOLOCATED LIVE SITE CLIMATE FEED",
     aiMatrixHeader: "MODULE 4: SYSTEM AI RISK FUTURE FORECAST",
     temp: "Temperature", humidity: "Humidity", wind: "Wind Speed", rain: "Precipitation",
     predictedWeather: "AI Predicted Weather",
-    cotsFree: "Cots Free", distance: "Distance", clickRoute: "Trace Route",
+    cotsFree: "Cots Free", distance: "Distance",
     volunteerListHeader: "🤝 DEPLOYED REGIONAL VOLUNTEER RADAR CORPS",
     tel: "Tel", groupChannel: "Channel", region: "Sector",
     noData: "No entries registered by Admin."
@@ -133,14 +110,14 @@ const dictionary = {
     adminShelterHeader: "🛠️ ಅಡ್ಮಿನ್: ಸುರಕ್ಷಿತ ಸ್ಥಳ / ಆಸ್ಪತ್ರೆ ಸೇರಿಸಿ",
     adminVolunteerHeader: "🛠️ ಅಡ್ಮಿನ್: ಸ್ವಯಂಸೇವಕರನ್ನು ಸೇರಿಸಿ",
     pdfBtn: "📄 ಸಮಗ್ರ ಬಿಕ್ಕಟ್ಟಿನ ವರದಿ ಪಿಡಿಎಫ್ ರಫ್ತು ಮಾಡಿ",
-    shelterListHeader: "🏠 ಸುರಕ್ಷಿತ ಆಶ್ರಯಗಳು ಮತ್ತು ಆಸ್ಪತ್ರೆಗಳು (ಮಾರ್ಗ ನಕ್ಷೆಗೆ ಕ್ಲಿಕ್ ಮಾಡಿ)",
+    shelterListHeader: "🏠 ಸುರಕ್ಷಿತ ಆಶ್ರಯಗಳು ಮತ್ತು ಆಸ್ಪತ್ರೆಗಳು",
     hotlinesHeader: "📞 ಸರ್ಕಾರಿ ನಿರ್ಣಾಯಕ ತುರ್ತು ಸಹಾಯವಾಣಿಗಳು",
     chatbotHeader: "🤖 ಎಐ ತುರ್ತು ಪ್ರೋಟೋಕಾಲ್ ಸಹಾಯಕ",
     climateFeedHeader: "ಮಾಡ್ಯೂಲ್ 3: ಲೈವ್ ಸೈಟ್ ಹವಾಮಾನ ಫೀಡ್",
     aiMatrixHeader: "ಮಾಡ್ಯೂಲ್ 4: ಸಿಸ್ಟಮ್ ಎಐ ಅಪಾಯದ ಭವಿಷ್ಯದ ಮುನ್ಸೂಚನೆ",
     temp: "ತಾಪಮಾನ", humidity: "ಆರ್ದ್ರತೆ", wind: "ಗಾಳಿಯ ವೇಗ", rain: "ಮಳೆ ಪ್ರಮಾಣ",
     predictedWeather: "ಎಐ ಮುನ್ಸೂಚನೆ ಹವಾಮಾನ",
-    cotsFree: "ಲಭ್ಯವಿರುವ ಹಾಸಿಗೆಗಳು", distance: "ದೂರ", clickRoute: "ಮಾರ್ಗ ನಕ್ಷೆ",
+    cotsFree: "ಲಭ್ಯವಿರುವ ಹಾಸಿಗೆಗಳು", distance: "ದೂರ",
     volunteerListHeader: "🤝 ನಿಯೋಜಿಸಲಾದ ಪ್ರಾದೇಶಿಕ ಸ್ವಯಂಸೇವಕ ಪಡೆ",
     tel: "ದೂರವಾಣಿ", groupChannel: "ಚಾನಲ್", region: "ವಲಯ",
     noData: "ಅಡ್ಮಿನ್‌ನಿಂದ ಯಾವುದೇ ಸಕ್ರಿಯ ನಮೂದುಗಳು ದಾಖಲಾಗಿಲ್ಲ."
@@ -163,14 +140,14 @@ const dictionary = {
     adminShelterHeader: "🛠️ एडमिन: सुरक्षित स्थान / अस्पताल जोड़ें",
     adminVolunteerHeader: "🛠️ एडमिन: स्वयंसेवक जोड़ें",
     pdfBtn: "📄 व्यापक संकट रिपोर्ट पीडीएफ निर्यात करें",
-    shelterListHeader: "🏠 सुरक्षित आश्रय और अस्पताल (मार्ग मानचित्र के लिए क्लिक करें)",
+    shelterListHeader: "🏠 सुरक्षित आश्रय और अस्पताल",
     hotlinesHeader: "📞 सरकारी महत्वपूर्ण आपातकालीन हेल्पलाइन",
     chatbotHeader: "🤖 एआई आपातकालीन प्रोटोकॉल सहायक",
     climateFeedHeader: "मॉड्यूल 3: लाइव साइट मौसम फ़ीड",
     aiMatrixHeader: "मॉड्यूल 4: सिस्टम एआई जोखिम भविष्य का पूर्वानुमान",
     temp: "तापमान", humidity: "आर्द्रता", wind: "हवा की गति", rain: "वर्षा दर",
     predictedWeather: "एआई पूर्वानुमानित मौसम",
-    cotsFree: "बिस्तर उपलब्ध", distance: "दूरी", clickRoute: "मार्ग का पता लगाएं",
+    cotsFree: "बिस्तर उपलब्ध", distance: "दूरी",
     volunteerListHeader: "🤝 तैनात क्षेत्रीय स्वयंसेवक दल",
     tel: "दूरभाष", groupChannel: "चैनल", region: "क्षेत्र",
     noData: "प्रशासक द्वारा कोई प्रविष्टि पंजीकृत नहीं है।"
@@ -202,11 +179,8 @@ export default function App() {
 
   const [mapCenter, setMapCenter] = useState([12.8701, 74.8425]);
   const [incidents, setIncidents] = useState([]);
-  const [sosAlerts, setSosAlerts] = useState([]);
-  
   const [shelters, setShelters] = useState([]);
   const [volunteers, setVolunteers] = useState([]);
-  const [selectedRouteTarget, setSelectedRouteTarget] = useState(null);
 
   // Admin hazard state
   const [hazardType, setHazardType] = useState('Flood Inundation');
@@ -310,13 +284,10 @@ export default function App() {
       });
     }
 
-    // Connect to Render backend
-    const newSocket = io("https://disaster-backend-rzsg.onrender.com");
-setSocket(newSocket);
+    const newSocket = io(BACKEND_URL);
+    setSocket(newSocket);
 
-    // Initial Sync Handshakes
     newSocket.on('initial-incidents', (data) => setIncidents(data || []));
-    newSocket.on('initial-sos', (data) => setSosAlerts(data || []));
     newSocket.on('initial-volunteers', (data) => setVolunteers(data || []));
 
     newSocket.on('initial-shelters', (data) => {
@@ -328,14 +299,12 @@ setSocket(newSocket);
       setShelters(formatted);
     });
 
-    // Real-Time Hazards Sync
     newSocket.on('global-incident-added', (item) => {
       setIncidents(prev => [item, ...prev.filter(x => String(x.id) !== String(item.id))]);
       if (item.coordinates) setMapCenter(item.coordinates);
     });
     newSocket.on('global-incident-deleted', (id) => setIncidents(prev => prev.filter(x => String(x.id) !== String(id))));
 
-    // Real-Time Shelters & Hospitals Sync
     newSocket.on('global-shelter-added', (item) => {
       const uLoc = userLocationRef.current;
       const itemWithDist = {
@@ -349,7 +318,6 @@ setSocket(newSocket);
     });
     newSocket.on('global-shelter-deleted', (id) => setShelters(prev => prev.filter(x => String(x.id) !== String(id))));
 
-    // Real-Time Volunteers Sync
     newSocket.on('global-volunteer-added', (item) => {
       setVolunteers(prev => [...prev.filter(x => String(x.id) !== String(item.id)), item]);
     });
@@ -395,19 +363,7 @@ setSocket(newSocket);
           setShelterSuggestions(parsedFallback);
         }
       } catch (e) {
-        console.error("Search API error, attempting fallback:", e);
-        try {
-          const fallbackRes = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=6`);
-          const fallbackData = await fallbackRes.json();
-          const parsedFallback = (fallbackData.features || []).map(f => ({
-            display_name: `${f.properties.name || f.properties.street || 'Landmark'}, ${f.properties.city || f.properties.state || ''}`,
-            lat: f.geometry.coordinates[1].toString(),
-            lon: f.geometry.coordinates[0].toString()
-          }));
-          setShelterSuggestions(parsedFallback);
-        } catch (err) {
-          console.error("Fallback search failed:", err);
-        }
+        console.error("Search API error:", e);
       } finally {
         setIsSearchingLocation(false);
       }
@@ -432,7 +388,6 @@ setSocket(newSocket);
 
     setShelterSearchQuery(shortName);
     setShelterSuggestions([]);
-
     setMapCenter([latNum, lonNum]);
     fetchLocalLiveWeather(latNum, lonNum);
   };
@@ -735,14 +690,12 @@ setSocket(newSocket);
     card: (borderCol) => ({ backgroundColor: '#0f172a', border: '1px solid #1e293b', borderLeft: `5px solid ${borderCol}`, borderRadius: '12px', padding: '14px', marginBottom: '14px' }),
     input: { padding: '10px', backgroundColor: '#02050e', color: '#fff', border: '1px solid #334155', borderRadius: '8px', fontSize: '12px', width: '100%', boxSizing: 'border-box', marginBottom: '12px', outline: 'none' },
     langBtn: (active) => ({ padding: '4px 10px', fontSize: '11px', border: '1px solid #334155', borderRadius: '4px', cursor: 'pointer', backgroundColor: active ? '#3b82f6' : '#0f172a', color: '#fff', fontWeight: 'bold' }),
-    
     chatContainer: { display: 'flex', flexDirection: 'column', minHeight: '220px', height: '220px', marginTop: '14px', marginBottom: '14px', backgroundColor: '#0b1120', border: '1px solid #1e293b', borderRadius: '12px', overflow: 'hidden', flexShrink: 0 },
     chatHeader: { backgroundColor: '#0f172a', color: '#3b82f6', padding: '10px 14px', fontSize: '11px', fontWeight: 'bold', borderBottom: '1px solid #1e293b' },
     chatWindow: { flex: 1, padding: '10px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '8px' },
     chatInputForm: { display: 'flex', borderTop: '1px solid #1e293b', backgroundColor: '#02050e' },
     chatInputField: { flex: 1, padding: '10px 12px', backgroundColor: '#02050e', color: '#fff', border: 'none', fontSize: '11px', outline: 'none' },
     chatSendBtn: { padding: '0 16px', backgroundColor: '#3b82f6', color: '#fff', border: 'none', fontWeight: 'bold', fontSize: '11px', cursor: 'pointer' },
-    
     suggestionBox: { backgroundColor: '#090d16', border: '1px solid #06b6d4', borderRadius: '8px', marginTop: '-8px', marginBottom: '12px', maxHeight: '180px', overflowY: 'auto', padding: '4px 0', zIndex: 1100, boxShadow: '0 4px 12px rgba(0,0,0,0.5)' },
     suggestionItem: { padding: '8px 12px', fontSize: '11px', color: '#cbd5e1', cursor: 'pointer', borderBottom: '1px solid #1e293b' },
     deleteBtn: { padding: '3px 8px', backgroundColor: '#dc2626', color: '#fff', border: 'none', borderRadius: '4px', fontSize: '10px', cursor: 'pointer', fontWeight: 'bold' }
@@ -828,7 +781,6 @@ setSocket(newSocket);
           {/* ADMIN CREATION FORMS */}
           {currentUserRole === 'Admin' && (
             <>
-              {/* Feature 1: Deploy Disaster */}
               <div style={inlineStyles.card('#a855f7')}>
                 <span style={{ fontSize: '10px', color: '#a855f7', fontWeight: '900', display: 'block', marginBottom: '8px' }}>{t.adminDisasterHeader}</span>
                 <form onSubmit={handleDeployDisaster}>
@@ -847,7 +799,6 @@ setSocket(newSocket);
                 </form>
               </div>
 
-              {/* Feature 2: Add Safe Location / Hospital */}
               <div style={inlineStyles.card('#10b981')}>
                 <span style={{ fontSize: '10px', color: '#10b981', fontWeight: '900', display: 'block', marginBottom: '8px' }}>{t.adminShelterHeader}</span>
                 <form onSubmit={handleAddShelter}>
@@ -893,7 +844,6 @@ setSocket(newSocket);
                 </form>
               </div>
 
-              {/* Feature 3: Register Volunteer */}
               <div style={inlineStyles.card('#3b82f6')}>
                 <span style={{ fontSize: '10px', color: '#3b82f6', fontWeight: '900', display: 'block', marginBottom: '8px' }}>{t.adminVolunteerHeader}</span>
                 <form onSubmit={handleAddVolunteer}>
@@ -913,7 +863,7 @@ setSocket(newSocket);
               <p style={{ fontSize: '11px', color: '#64748b', padding: '10px', textAlign: 'center', backgroundColor: '#0f172a', borderRadius: '8px', border: '1px dashed #1e293b' }}>{t.noData}</p>
             ) : (
               shelters.map(s => (
-                <div key={s.id} onClick={() => { setSelectedRouteTarget(s.coordinates); setMapCenter(s.coordinates); }} style={{ ...inlineStyles.card(s.type === 'hospital' ? '#06b6d4' : '#10b981'), cursor: 'pointer' }}>
+                <div key={s.id} onClick={() => setMapCenter(s.coordinates)} style={{ ...inlineStyles.card(s.type === 'hospital' ? '#06b6d4' : '#10b981'), cursor: 'pointer' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <strong style={{ fontSize: '12px', color: '#fff' }}>{s.type === 'hospital' ? `🏥 ${s.name}` : `🏠 ${s.name}`}</strong>
                     <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
@@ -1053,8 +1003,6 @@ setSocket(newSocket);
             
             <MapFocus center={mapCenter} />
 
-            {selectedRouteTarget && <MapRoutingControl userLoc={userLocation} targetLoc={selectedRouteTarget} />}
-
             <Marker position={userLocation} icon={getMarkerIcon('user')}>
               <Popup><strong>📍 Your Verified Live Coordinates Node</strong></Popup>
             </Marker>
@@ -1078,7 +1026,6 @@ setSocket(newSocket);
               return (
                 <React.Fragment key={h.id}>
                   <Marker position={h.coordinates} icon={getMarkerIcon('hazard', h.severity)}>
-                    {/* PERMANENT TOOLTIP (LABEL) TO SHOW DISASTER ALWAYS ALONG WITH POINT */}
                     <Tooltip direction="top" offset={[0, -10]} opacity={1} permanent>
                       <span style={{ fontWeight: 'bold', fontSize: '11px', color: h.severity === 'Critical' ? '#ef4444' : '#f97316' }}>
                         {h.type.toUpperCase()}
