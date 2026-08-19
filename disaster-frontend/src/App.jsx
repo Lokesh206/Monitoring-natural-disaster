@@ -311,8 +311,8 @@ export default function App() {
     }
 
     // Connect to Render backend
-    const newSocket = io(BACKEND_URL);
-    setSocket(newSocket);
+    const newSocket = io("https://disaster-backend-rzsg.onrender.com");
+setSocket(newSocket);
 
     // Initial Sync Handshakes
     newSocket.on('initial-incidents', (data) => setIncidents(data || []));
