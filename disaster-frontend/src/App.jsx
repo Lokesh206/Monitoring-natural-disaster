@@ -238,15 +238,16 @@ export default function App() {
 
   const reverseGeocode = async (lat, lon) => {
     try {
-      const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`);
+      const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=18&addressdetails=1`);
+      if (!res.ok) throw new Error("Geocoding failed");
       const data = await res.json();
       if (data && data.display_name) {
         return data.display_name.split(',').slice(0, 3).join(', ');
       }
     } catch (e) {
-      console.error(e);
+      console.warn("Reverse geocode skipped:", e);
     }
-    return `Lat: ${lat}, Lon: ${lon}`;
+    return `Lat: ${parseFloat(lat).toFixed(4)}, Lon: ${parseFloat(lon).toFixed(4)}`;
   };
 
   const fetchLocalLiveWeather = async (lat, lon) => {
@@ -321,11 +322,39 @@ export default function App() {
   useEffect(() => {
     if (!isAuthenticated) return;
 
+    const fallbackToIP = async () => {
+      try {
+        const res = await fetch('https://ipapi.co/json/');
+        if (!res.ok) throw new Error("IP API Rate Limited or Blocked");
+        const data = await res.json();
+        
+        if (data && data.latitude && data.longitude) {
+          const coords = [parseFloat(data.latitude), parseFloat(data.longitude)];
+          setUserLocation(coords); 
+          userLocationRef.current = coords; 
+          setMapCenter(coords);
+          setHazardLat(coords[0].toFixed(4)); 
+          setHazardLon(coords[1].toFixed(4));
+          setNewShelterLat(coords[0].toFixed(4)); 
+          setNewShelterLon(coords[1].toFixed(4));
+          fetchLocalLiveWeather(coords[0], coords[1]);
+        } else {
+          throw new Error("Invalid IP Location Payload");
+        }
+      } catch (err) { 
+        console.warn("IP Fallback failed. Defaulting to safe coordinates.", err); 
+        const defaultCoords = [12.8701, 74.8425];
+        setUserLocation(defaultCoords); 
+        userLocationRef.current = defaultCoords;
+        fetchLocalLiveWeather(defaultCoords[0], defaultCoords[1]); 
+      }
+    };
+
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           const { latitude, longitude } = pos.coords;
-          const newCoords = [latitude, longitude];
+          const newCoords = [parseFloat(latitude), parseFloat(longitude)];
           setUserLocation(newCoords);
           userLocationRef.current = newCoords;
           setMapCenter(newCoords);
@@ -335,10 +364,14 @@ export default function App() {
           setNewShelterLon(longitude.toFixed(4));
           fetchLocalLiveWeather(latitude, longitude);
         },
-        () => {
-          fetchLocalLiveWeather(12.8701, 74.8425);
-        }
+        (err) => {
+          console.warn("GPS Denied, triggering IP fallback:", err);
+          fallbackToIP();
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
       );
+    } else {
+      fallbackToIP();
     }
 
     fetchPersistedData();
@@ -546,7 +579,6 @@ export default function App() {
     setIncidents((p) => [newHazard, ...p.filter((x) => String(x.id) !== String(newHazard.id))]);
     if (socket) socket.emit('submit-new-hazard', newHazard);
     
-    // Save to persistent backend endpoint
     fetch(`${BACKEND_URL}/api/incidents`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -699,8 +731,10 @@ export default function App() {
         y += 8;
       } else {
         incidents.forEach((inc, idx) => {
-          doc.text(cleanText(`${idx + 1}. [${inc.type.toUpperCase()}] ${inc.locationName || ''} - ${inc.description}`), 20, y);
-          doc.text(cleanText(`    Coordinates: (${inc.coordinates.join(', ')}) | Severity: ${inc.severity || 'Critical'}`), 20, y + 4.5);
+          const typeStr = inc.type ? inc.type.toUpperCase() : 'UNKNOWN';
+          const coordsStr = Array.isArray(inc.coordinates) ? inc.coordinates.join(', ') : 'No Coords';
+          doc.text(cleanText(`${idx + 1}. [${typeStr}] ${inc.locationName || ''} - ${inc.description || ''}`), 20, y);
+          doc.text(cleanText(`    Coordinates: (${coordsStr}) | Severity: ${inc.severity || 'Critical'}`), 20, y + 4.5);
           y += 9.5;
         });
       }
@@ -714,8 +748,8 @@ export default function App() {
       } else {
         shelters.forEach((s, idx) => {
           const typeTag = s.type === 'hospital' ? 'HOSPITAL' : 'SHELTER';
-          doc.text(cleanText(`${idx + 1}. [${typeTag}] ${s.name}`), 20, y);
-          doc.text(cleanText(`    Distance: ${s.distance} km | Cots: ${s.beds} | Status: ${s.status}`), 20, y + 4.5);
+          doc.text(cleanText(`${idx + 1}. [${typeTag}] ${s.name || 'Unknown'}`), 20, y);
+          doc.text(cleanText(`    Distance: ${s.distance || '0'} km | Cots: ${s.beds || 0} | Status: ${s.status || ''}`), 20, y + 4.5);
           y += 9.5;
         });
       }
@@ -728,7 +762,7 @@ export default function App() {
         y += 8;
       } else {
         volunteers.forEach((v, idx) => {
-          doc.text(cleanText(`${idx + 1}. ${v.name} (Sector: ${v.region}) | Phone: ${v.phone} | Ch: ${v.channel}`), 20, y);
+          doc.text(cleanText(`${idx + 1}. ${v.name || 'Unknown'} (Sector: ${v.region || 'Local'}) | Phone: ${v.phone || ''} | Ch: ${v.channel || ''}`), 20, y);
           y += 6;
         });
       }
@@ -1134,8 +1168,10 @@ export default function App() {
                 {shelters.length === 0 ? (
                   <p style={{ fontSize: '11px', color: '#64748b', padding: '8px', textAlign: 'center', backgroundColor: '#0f172a', borderRadius: '6px' }}>{t.noData}</p>
                 ) : (
-                  shelters.map((s) => (
-                    <div key={s.id} onClick={() => { setMapCenter(s.coordinates); if (isMobile) setMobileTab('map'); }} style={{ ...inlineStyles.card(s.type === 'hospital' ? '#06b6d4' : '#10b981'), cursor: 'pointer' }}>
+                  shelters
+                    .filter(s => s && Array.isArray(s.coordinates) && s.coordinates.length === 2 && !isNaN(s.coordinates[0]))
+                    .map((s) => (
+                    <div key={s.id} onClick={() => { setMapCenter([parseFloat(s.coordinates[0]), parseFloat(s.coordinates[1])]); if (isMobile) setMobileTab('map'); }} style={{ ...inlineStyles.card(s.type === 'hospital' ? '#06b6d4' : '#10b981'), cursor: 'pointer' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <strong style={{ fontSize: '12px', color: '#fff' }}>{s.type === 'hospital' ? `🏥 ${s.name}` : `🏠 ${s.name}`}</strong>
                         <div style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
@@ -1159,7 +1195,9 @@ export default function App() {
                 {volunteers.length === 0 ? (
                   <p style={{ fontSize: '11px', color: '#64748b', padding: '8px', textAlign: 'center', backgroundColor: '#0f172a', borderRadius: '6px' }}>{t.noData}</p>
                 ) : (
-                  volunteers.map((v) => (
+                  volunteers
+                    .filter(v => v && Array.isArray(v.coordinates) && v.coordinates.length === 2 && !isNaN(v.coordinates[0]))
+                    .map((v) => (
                     <div key={v.id} style={inlineStyles.card('#a855f7')}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <strong style={{ fontSize: '12px', color: '#fff' }}>👤 {v.name}</strong>
@@ -1263,8 +1301,10 @@ export default function App() {
               <Popup><strong>📍 Your Verified Node Coordinates</strong></Popup>
             </Marker>
 
-            {volunteers.map((v) => (
-              <Marker key={v.id} position={v.coordinates} icon={getMarkerIcon('volunteer')}>
+            {volunteers
+              .filter(v => v && Array.isArray(v.coordinates) && v.coordinates.length === 2 && !isNaN(v.coordinates[0]))
+              .map((v) => (
+              <Marker key={v.id} position={[parseFloat(v.coordinates[0]), parseFloat(v.coordinates[1])]} icon={getMarkerIcon('volunteer')}>
                 <Popup>
                   <strong>🤝 Volunteer: {v.name}</strong><br/>
                   Phone: <a href={`tel:${v.phone}`}>{v.phone}</a>
@@ -1275,7 +1315,10 @@ export default function App() {
               </Marker>
             ))}
 
-            {incidents.map((h) => {
+            {incidents
+              .filter(h => h && Array.isArray(h.coordinates) && h.coordinates.length === 2 && !isNaN(h.coordinates[0]))
+              .map((h) => {
+              const coords = [parseFloat(h.coordinates[0]), parseFloat(h.coordinates[1])];
               const ringOptions =
                 h.severity === 'Critical'
                   ? { color: '#ef4444', fillColor: '#ef4444', fillOpacity: 0.25, weight: 3 }
@@ -1283,10 +1326,10 @@ export default function App() {
 
               return (
                 <React.Fragment key={h.id}>
-                  <Marker position={h.coordinates} icon={getMarkerIcon('hazard', h.severity)}>
+                  <Marker position={coords} icon={getMarkerIcon('hazard', h.severity)}>
                     <Tooltip direction="top" offset={[0, -10]} opacity={1} permanent>
                       <span style={{ fontWeight: 'bold', fontSize: '10px', color: h.severity === 'Critical' ? '#ef4444' : '#f97316' }}>
-                        {h.type.toUpperCase()}
+                        {h.type?.toUpperCase() || 'HAZARD'}
                       </span>
                     </Tooltip>
                     <Popup>
@@ -1300,13 +1343,15 @@ export default function App() {
                       </div>
                     </Popup>
                   </Marker>
-                  <Circle center={h.coordinates} radius={h.severity === 'Critical' ? 500 : 300} pathOptions={ringOptions} />
+                  <Circle center={coords} radius={h.severity === 'Critical' ? 500 : 300} pathOptions={ringOptions} />
                 </React.Fragment>
               );
             })}
 
-            {shelters.map((s) => (
-              <Marker key={s.id} position={s.coordinates} icon={getMarkerIcon(s.type)}>
+            {shelters
+              .filter(s => s && Array.isArray(s.coordinates) && s.coordinates.length === 2 && !isNaN(s.coordinates[0]))
+              .map((s) => (
+              <Marker key={s.id} position={[parseFloat(s.coordinates[0]), parseFloat(s.coordinates[1])]} icon={getMarkerIcon(s.type)}>
                 <Popup>
                   <strong>{s.type === 'hospital' ? `🏥 ${s.name}` : `🏠 ${s.name}`}</strong><br/>
                   Distance: {s.distance} km | Beds: {s.beds}
