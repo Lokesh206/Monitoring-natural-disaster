@@ -1,0 +1,6 @@
+{
+  "appId": "com.geoshield.app",
+  "appName": "Geo-shield",
+  "webDir": "disaster-frontend/dist",
+  "bundledWebRuntime": false
+}
