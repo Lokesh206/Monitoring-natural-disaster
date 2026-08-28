@@ -38,15 +38,15 @@ body {
 @keyframes pulse {
   0% {
     transform: scale(0.95);
-    opacity: 0.7;
+    opacity: 0.8;
   }
   50% {
     transform: scale(1.6);
-    opacity: 0.15;
+    opacity: 0.2;
   }
   100% {
     transform: scale(0.95);
-    opacity: 0.7;
+    opacity: 0.8;
   }
 }
 
@@ -73,6 +73,15 @@ body {
   }
 }
 
+@keyframes glowRoute {
+  0% {
+    stroke-dashoffset: 24;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
 /* Custom Marker CSS */
 .custom-map-node {
   background: transparent !important;
@@ -90,6 +99,11 @@ body {
   height: 100%;
   background-color: #060913 !important;
   font-family: inherit;
+}
+
+/* 100% Free OpenStreetMap Tactical Dark Theme (Zero API Key Required) */
+.tactical-tiles {
+  filter: brightness(0.65) invert(1) contrast(2.8) hue-rotate(205deg) saturate(0.25) brightness(0.75);
 }
 
 .leaflet-popup-content-wrapper {
@@ -111,14 +125,14 @@ body {
   left: 50%;
   transform: translateX(-50%);
   z-index: 1000;
-  width: 90%;
-  max-width: 480px;
-  background: rgba(15, 23, 42, 0.95);
+  width: 92%;
+  max-width: 500px;
+  background: rgba(15, 23, 42, 0.96);
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(56, 189, 248, 0.4);
+  border: 1px solid rgba(6, 182, 212, 0.5);
   border-radius: 12px;
   padding: 14px 16px;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.7), 0 0 20px rgba(6, 182, 212, 0.2);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.8), 0 0 25px rgba(6, 182, 212, 0.25);
   animation: slideDown 0.3s ease-out;
 }
 
@@ -239,7 +253,7 @@ body {
   border-radius: 10px;
   padding: 12px;
   margin-bottom: 12px;
-  transition: border-color 0.2s;
+  transition: all 0.2s;
 }
 
 .tac-card:hover {
